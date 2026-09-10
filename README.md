@@ -29,10 +29,9 @@ CADView/
     start_freecad_gui.bat   포터블 FreeCAD + FreeCAD AI 애드온 실행
     prepare_usb.bat         (개발 PC 전용) llm/, freecad/ 채우기
   llm/                      llama-server.exe + 모델 위치
-  FreeCAD_1.1.3-Windows-x86_64-py311/  포터블 FreeCAD 본체
+  FreeCAD_<version>-Windows-x86_64.../  포터블 FreeCAD 본체 (직접 배치)
   freecad_user/Mod/freecad-ai/          FreeCAD AI 애드온
-                            (자체 user-path이라 %APPDATA% 미사용)
-  work_log/                 작업기록 (날짜별)
+                            (--module-path로 로드, %APPDATA% 미사용)
 ```
 
 ## 사용 방법 2가지
@@ -47,14 +46,14 @@ CADView/
    절차대로 `python main.py` 실행. FreeCADCmd.exe를 간접 호출해
    박스/원기둥 등 간단한 형상만 빠르게 생성.
 
-## 준비 (개발 PC에서 1회)
+## 준비 (최초 1회)
 
 1. FreeCAD 공식 GitHub Releases에서 **portable(7z, 인스톨러
-   아님)** 빌드를 받아 압축을 풀고,
-   `C:\Users\plain\project\AI-Model-Local\FreeCAD-portable`
-   에 둔다 (그 안에 `bin\FreeCADCmd.exe`가 있어야 함).
-2. `scripts\prepare_usb.bat` 실행 → `llm\`에 `llama-server.exe`
-   +dll+모델을, `freecad\`에 포터블 FreeCAD를 복사한다.
+   아님)** 빌드를 받아 압축을 풀고, 그 폴더를
+   이 프로젝트 루트에 그대로 둔다 (안에 `bin\FreeCADCmd.exe`가
+   있어야 함).
+2. `scripts\prepare_usb.bat <llama-server 빌드 폴더> <모델 .gguf 경로>`
+   실행 → `llm\`에 서버+모델을 복사한다.
 3. `python -m venv .venv` 후 `.venv\Scripts\pip install -r
    requirements.txt` 로 파이썬 의존성을 설치한다.
 
@@ -72,8 +71,14 @@ CADView/
 ## 다른 PC로 옮기기 (USB 배포)
 
 `CADView` 폴더 전체를 복사하면 된다. `llm\`에 서버+모델,
-`freecad\`에 포터블 FreeCAD가 이미 들어있으므로 대상 PC에는
+프로젝트 루트에 포터블 FreeCAD가 이미 들어있으므로 대상 PC에는
 파이썬(+가상환경) 설치만 있으면 된다.
+
+## 크레딧
+
+비전/대화 워크벤치는 [ghbalf/freecad-ai](https://github.com/ghbalf/freecad-ai)
+(LGPL-2.1)를 그대로 사용합니다. CADView 자체는 이 애드온과
+포터블 FreeCAD, 로컬 llama.cpp 서버를 연결하는 얶은 랩퍼/GUI입니다.
 
 ## 코딩 규칙
 
