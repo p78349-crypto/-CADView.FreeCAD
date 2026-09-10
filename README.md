@@ -1,0 +1,83 @@
+# CADView
+
+FreeCAD + 로컬 LLM 기반 자연어 CAD 생성 도구.
+API 비용 없음 (완전 로컬 실행). 다른 Windows PC에도
+이 폴더를 복사하면 그대로 실행 가능하도록 구성한다.
+
+Original author: 지구 (2026-09-10~)
+License: MIT (자체 코드), 번들 구성요소는 각자 라이선스 - `LICENSE` 참고
+
+> **사용법은 [사용법.md](사용법.md) 하나만 보면 됩니다.**
+> 이 README는 폴더 구조/기술 참고용입니다.
+
+## 폴더 구조
+
+```text
+CADView/
+  main.py                 GUI 진입점
+  requirements.txt        pip 의존성 (PyQt6, requests)
+  core/
+    config.py             경로/포트 등 설정값
+    llm_client.py          로컬 llama-server 호출
+    freecad_bridge.py      FreeCADCmd 실행/결과 처리
+  gui/
+    main_window.py         PyQt6 메인 창
+  freecad_macro/
+    build_from_json.py     FreeCADCmd가 실행하는 빌드 스크립트
+  scripts/
+    start_llm_server.bat    로컬 LLM 서버 기동
+    start_freecad_gui.bat   포터블 FreeCAD + FreeCAD AI 애드온 실행
+    prepare_usb.bat         (개발 PC 전용) llm/, freecad/ 채우기
+  llm/                      llama-server.exe + 모델 위치
+  FreeCAD_1.1.3-Windows-x86_64-py311/  포터블 FreeCAD 본체
+  freecad_user/Mod/freecad-ai/          FreeCAD AI 애드온
+                            (자체 user-path이라 %APPDATA% 미사용)
+  work_log/                 작업기록 (날짜별)
+```
+
+## 사용 방법 2가지
+
+1. **FreeCAD AI 애드온 (권장)**: `scripts\start_freecad_gui.bat`로
+   포터블 FreeCAD를 띄우면 "FreeCAD AI" 워크벤치가 바로 보임.
+   Preferences → FreeCAD AI 에서 Provider를 `Custom`으로,
+   Base URL을 `http://127.0.0.1:8038/v1`(기존 로컬 모델들)
+   또는 `http://127.0.0.1:8090/v1`(CADView 전용 FunctionGemma)로
+   설정하면 채팅창에서 자연어로 CAD 모델링 가능.
+2. **CADView 자체 GUI (headless 자동화용)**: 아래 "준비/실행"
+   절차대로 `python main.py` 실행. FreeCADCmd.exe를 간접 호출해
+   박스/원기둥 등 간단한 형상만 빠르게 생성.
+
+## 준비 (개발 PC에서 1회)
+
+1. FreeCAD 공식 GitHub Releases에서 **portable(7z, 인스톨러
+   아님)** 빌드를 받아 압축을 풀고,
+   `C:\Users\plain\project\AI-Model-Local\FreeCAD-portable`
+   에 둔다 (그 안에 `bin\FreeCADCmd.exe`가 있어야 함).
+2. `scripts\prepare_usb.bat` 실행 → `llm\`에 `llama-server.exe`
+   +dll+모델을, `freecad\`에 포터블 FreeCAD를 복사한다.
+3. `python -m venv .venv` 후 `.venv\Scripts\pip install -r
+   requirements.txt` 로 파이썬 의존성을 설치한다.
+
+포터블 FreeCAD를 쓰므로 대상 PC에는 **FreeCAD 설치가 전혀
+필요 없다** (폴더째 복사만 하면 됨).
+
+## 실행
+
+1. `scripts\start_llm_server.bat` 로 로컬 모델 서버를 띄운다.
+2. `python main.py` 로 GUI를 실행한다.
+3. 자연어로 원하는 형상을 입력한다.
+   예: "길이 120mm 두께 10mm 판 만들어줘"
+4. 생성된 FreeCAD 문서(.FCStd)가 `output\` 폴더에 저장된다.
+
+## 다른 PC로 옮기기 (USB 배포)
+
+`CADView` 폴더 전체를 복사하면 된다. `llm\`에 서버+모델,
+`freecad\`에 포터블 FreeCAD가 이미 들어있으므로 대상 PC에는
+파이썬(+가상환경) 설치만 있으면 된다.
+
+## 코딩 규칙
+
+- 파일당 300라인 이하, 줄당 80자 이하
+- 기능 단위 모듈 분리
+- 작업 완료 시 `work_log\`에 날짜별 기록 추가
+- GUI는 PyQt6 사용

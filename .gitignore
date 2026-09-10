@@ -1,0 +1,14 @@
+# Bundled third-party binaries/models - not source, keep repo light.
+# (they still ship in the USB copy, just not tracked in git history)
+llm/llama-server.exe
+llm/*.dll
+llm/model/*.gguf
+FreeCAD_1.1.3-Windows-x86_64-py311/
+freecad_user/Mod/freecad-ai/
+
+# Runtime output
+output/
+temp/
+__pycache__/
+*.pyc
+.venv/
