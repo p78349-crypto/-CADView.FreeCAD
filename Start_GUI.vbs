@@ -8,15 +8,16 @@ root = fso.GetParentFolderName(WScript.ScriptFullName)
 
 If fso.FileExists(root & "\.venv\Scripts\pythonw.exe") Then
     pythonw = root & "\.venv\Scripts\pythonw.exe"
+    env("PYTHONNOUSERSITE") = "1"
 ElseIf fso.FileExists(root & "\python\pythonw.exe") Then
     pythonw = root & "\python\pythonw.exe"
+    env("PYTHONNOUSERSITE") = "1"
 Else
     pythonw = "pythonw.exe"
 End If
 
-env("PYTHONNOUSERSITE") = "1"
 env("PYTHONUTF8") = "1"
 shell.CurrentDirectory = root
 command = Chr(34) & pythonw & Chr(34) & " " & Chr(34) & root & "\main.py" & Chr(34)
-shell.Run command, 0, False
+shell.Run command, 1, False
 WScript.Quit 0

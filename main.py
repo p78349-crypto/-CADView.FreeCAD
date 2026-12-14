@@ -22,11 +22,18 @@ def _setup_logging() -> None:
 
 def main() -> None:
     _setup_logging()
-    logging.getLogger("CADView").info("CADView started")
+    log = logging.getLogger("CADView")
+    log.info("CADView started")
     app = QApplication(sys.argv)
-    window = MainWindow()
-    window.show()
-    sys.exit(app.exec())
+    try:
+        window = MainWindow()
+        window.show()
+        window.raise_()
+        window.activateWindow()
+        sys.exit(app.exec())
+    except Exception:
+        log.exception("CADView failed")
+        raise
 
 
 if __name__ == "__main__":
