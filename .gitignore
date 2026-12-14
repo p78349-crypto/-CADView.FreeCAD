@@ -9,6 +9,8 @@ freecad_user/Mod/freecad-ai/
 # Runtime output
 output/
 temp/
+logs/
+settings.json
 __pycache__/
 *.pyc
 .venv/

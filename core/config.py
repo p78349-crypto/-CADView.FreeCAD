@@ -1,5 +1,8 @@
 """Central configuration for CADView (paths, ports, defaults)."""
+import os
 from pathlib import Path
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -7,10 +10,44 @@ LLM_DIR = PROJECT_ROOT / "llm"
 LLM_SERVER_EXE = LLM_DIR / "llama-server.exe"
 LLM_MODEL_DIR = LLM_DIR / "model"
 
-# CAD AI runs standalone from the main model_registry (8038) setup,
-# so it uses its own port to avoid clashing with other running models.
+
+def _probe_llm_port(port: int) -> bool:
+    """Return True when an OpenAI-compatible local llama.cpp server is listening.
+    This lets CADView adapt to the launcher's auto-assigned port instead of staying
+    pinned to a single hardcoded value.
+    """
+    try:
+        request = Request(f"http://127.0.0.1:{port}/v1/models", method="GET")
+        with urlopen(request, timeout=2) as response:
+            return response.status < 500
+    except (URLError, TimeoutError, ValueError):
+        return False
+
+
+def _detect_llm_port() -> int:
+    """Prefer an explicit environment override, otherwise probe common local ports."""
+    explicit_port_value = os.getenv("CADVIEW_LLM_PORT") or os.getenv("LLM_PORT")
+    explicit_port: int | None = None
+    if explicit_port_value:
+        try:
+            explicit_port = int(explicit_port_value)
+            if _probe_llm_port(explicit_port):
+                return explicit_port
+        except ValueError:
+            pass
+
+    for port in (8038, 8067, 8066, 8065, 8045, 8049, 8050, 8053, 8054, 8060, 8061):
+        if _probe_llm_port(port):
+            return port
+
+    if explicit_port is not None:
+        return explicit_port
+
+    return 8038
+
+
 LLM_HOST = "127.0.0.1"
-LLM_PORT = 8090
+LLM_PORT = _detect_llm_port()
 LLM_BASE_URL = f"http://{LLM_HOST}:{LLM_PORT}/v1"
 
 FREECAD_PORTABLE_DIR = (
