@@ -1,8 +1,8 @@
 # CADView v0.2
 
-FreeCAD + 로컬 LLM 기반 자연어 CAD 뷰어 및 생성 도구.
-API 비용 없음 (완전 로컬 실행). 다른 Windows PC에도
-이 폴더를 복사하면 그대로 실행 가능하도록 구성한다.
+FreeCAD + local LLM-based natural-language CAD viewer and generator.
+Runs entirely locally with no API costs. Copy this folder to another Windows PC
+and run it as-is.
 
 License: MIT (자체 코드), 번들 구성요소는 각자 라이선스 - `LICENSE` 참고
 
