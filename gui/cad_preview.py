@@ -25,6 +25,7 @@ class CadPreviewWidget(QWidget):
         super().__init__(parent)
         self.setMinimumSize(280, 260)
         self._boxes: list[tuple[tuple[float, float, float], tuple[float, float, float], str]] = []
+        self._segments: list[tuple[tuple[float, float, float], tuple[float, float, float]]] = []
         self._empty_text = "CAD 파일을 선택하면 미리보기가 표시됩니다."
         self._theme_name = "다크"
 
@@ -38,7 +39,11 @@ class CadPreviewWidget(QWidget):
 
     def set_summary(self, summary: dict[str, Any] | None) -> None:
         self._boxes.clear()
+        self._segments.clear()
         if summary:
+            for seg in summary.get("preview_segments", []):
+                if len(seg) == 2:
+                    self._segments.append((tuple(seg[0]), tuple(seg[1])))
             for obj in summary.get("objects", []):
                 name = str(obj.get("name", "part"))
                 pos = obj.get("position") or [0.0, 0.0, 0.0]
@@ -48,6 +53,14 @@ class CadPreviewWidget(QWidget):
                 h = float(dims.get("height", dims.get("thickness", 15.0)) or 15.0)
                 px, py, pz = float(pos[0]), float(pos[1]), float(pos[2])
                 self._boxes.append(((px, py, pz), (px + w, py + d, pz + h), name))
+            if not self._boxes and not self._segments:
+                for part in summary.get("parts", []):
+                    name = str(part.get("name", "part"))
+                    loc = part.get("location") or {}
+                    px = float(loc.get("x_mm", 0.0))
+                    py = float(loc.get("y_mm", 0.0))
+                    pz = float(loc.get("z_mm", 0.0))
+                    self._boxes.append(((px, py, pz), (px + 25.0, py + 25.0, pz + 15.0), name))
         self.update()
 
     def paintEvent(self, _event) -> None:
@@ -60,12 +73,18 @@ class CadPreviewWidget(QWidget):
         painter.setPen(pen_border)
         painter.drawRoundedRect(1, 1, self.width() - 2, self.height() - 2, 8, 8)
 
-        if not self._boxes:
+        if not self._boxes and not self._segments:
             painter.setPen(QColor(c["muted"]))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self._empty_text)
             return
 
         projected: list[tuple[float, float]] = []
+        seg_2d: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        for a, b in self._segments:
+            pa, pb = _iso(*a), _iso(*b)
+            projected.extend((pa, pb))
+            seg_2d.append((pa, pb))
+
         corners_list: list[tuple[list[tuple[float, float]], str]] = []
         for (x0, y0, z0), (x1, y1, z1), name in self._boxes:
             pts3d = [
@@ -84,12 +103,18 @@ class CadPreviewWidget(QWidget):
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         ox, oy = self.width() / 2, self.height() / 2
 
+        painter.setPen(QPen(QColor(c["accent"]), 1.6))
+        for pa, pb in seg_2d:
+            painter.drawLine(
+                QPointF(ox + (pa[0] - cx) * scale, oy + (pa[1] - cy) * scale),
+                QPointF(ox + (pb[0] - cx) * scale, oy + (pb[1] - cy) * scale),
+            )
+
         edges = [
             (0, 1), (1, 2), (2, 3), (3, 0),
             (4, 5), (5, 6), (6, 7), (7, 4),
             (0, 4), (1, 5), (2, 6), (3, 7),
         ]
-        painter.setPen(QPen(QColor(c["accent"]), 1.6))
         for pts2d, name in corners_list:
             screen = [QPointF(ox + (px - cx) * scale, oy + (py - cy) * scale) for px, py in pts2d]
             for a, b in edges:

@@ -358,7 +358,8 @@ class MainWindow(QMainWindow):
 
     def _on_select_file_clicked(self) -> None:
         file_filter = (
-            "CAD files (*.json *.step *.stp *.iges *.igs *.stl *.obj "
+            "CAD files (*.json *.dxf *.dwg *.sldprt *.sldasm *.slddrw "
+            "*.step *.stp *.iges *.igs *.stl *.obj "
             "*.fcstd *.catpart *.catproduct);;All files (*)"
         )
         file_path, _ = QFileDialog.getOpenFileName(
