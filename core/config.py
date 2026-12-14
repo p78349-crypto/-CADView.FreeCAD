@@ -1,6 +1,7 @@
 """Central configuration for CADView (paths, ports, defaults)."""
 import os
 from pathlib import Path
+import socket
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -13,12 +14,16 @@ LLM_MODEL_DIR = LLM_DIR / "model"
 
 def _probe_llm_port(port: int) -> bool:
     """Return True when an OpenAI-compatible local llama.cpp server is listening.
-    This lets CADView adapt to the launcher's auto-assigned port instead of staying
-    pinned to a single hardcoded value.
+    Uses a fast 50ms localhost socket check before HTTP probe so startup stays instant.
     """
     try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.05):
+            pass
+    except OSError:
+        return False
+    try:
         request = Request(f"http://127.0.0.1:{port}/v1/models", method="GET")
-        with urlopen(request, timeout=2) as response:
+        with urlopen(request, timeout=0.5) as response:
             return response.status < 500
     except (URLError, TimeoutError, ValueError):
         return False
