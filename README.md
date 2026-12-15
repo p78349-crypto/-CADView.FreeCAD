@@ -1,4 +1,4 @@
-# CADView v0.2
+# CADView v0.3
 
 FreeCAD + local LLM-based natural-language CAD viewer and generator.
 Runs entirely locally with no API costs. Copy this folder to another Windows PC
