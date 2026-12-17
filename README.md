@@ -44,6 +44,12 @@ CADView/
                             (loaded with --module-path; does not use %APPDATA%)
 ```
 
+## Standalone Windows Application
+
+Download `CADView.exe` from [Releases](https://github.com/p78349-crypto/-CADView.FreeCAD/releases) and run it directly. No Python installation or pip dependencies are required.
+- Settings (`settings.json`), `logs\`, and `output\` are saved next to the executable.
+- Portable FreeCAD (`FreeCAD_1.1.3-Windows-x86_64-py311\bin\FreeCADCmd.exe` or installed FreeCAD) and `llm\` remain optional external folders placed next to the executable when needed.
+
 ## Two Ways to Use CADView
 
 1. **FreeCAD AI add-on (recommended)**: Run

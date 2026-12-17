@@ -2,10 +2,20 @@
 import os
 from pathlib import Path
 import socket
+import sys
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent.parent
+)
+_BUNDLE_ROOT = (
+    Path(getattr(sys, "_MEIPASS", PROJECT_ROOT))
+    if getattr(sys, "frozen", False)
+    else PROJECT_ROOT
+)
 
 LLM_DIR = PROJECT_ROOT / "llm"
 LLM_SERVER_EXE = LLM_DIR / "llama-server.exe"
@@ -72,7 +82,7 @@ FREECAD_CMD_EXE_CANDIDATES = [
 ]
 
 FREECAD_MACRO = (
-    PROJECT_ROOT / "freecad_macro" / "build_from_json.py"
+    _BUNDLE_ROOT / "freecad_macro" / "build_from_json.py"
 )
 
 OUTPUT_DIR = PROJECT_ROOT / "output"
